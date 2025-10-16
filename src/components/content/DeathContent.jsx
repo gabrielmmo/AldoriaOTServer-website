@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
 
 function DeathContent() {
+  const navigate = useNavigate()
   const [loading, setLoading] = useState(true)
   const [deaths, setDeaths] = useState([])
   const [error, setError] = useState(null)
@@ -10,11 +12,21 @@ function DeathContent() {
     fetchRecentDeaths()
   }, [])
 
+  const handlePlayerClick = (playerName, server = 'New') => {
+    // Navigate to the players page with the player name and server as URL parameters
+    const params = new URLSearchParams()
+    params.set('player', playerName)
+    if (server !== 'New') { // Only add server param if it's not the default
+      params.set('server', server)
+    }
+    navigate(`/main/jogadores?${params.toString()}`)
+  }
+
   const fetchRecentDeaths = async () => {
     try {
       setLoading(true)
       const { data, error } = await supabase
-        .from('players')
+        .from('players_v2')
         .select('name, level, deaths')
         .eq('access', 0)
         .not('deaths', 'is', null)
@@ -29,12 +41,11 @@ function DeathContent() {
             : player.deaths
 
           if (Array.isArray(playerDeaths)) {
-            const processedDeaths = playerDeaths.map(death => ({
-              ...death,
-              playerName: player.name,
-              playerLevel: player.level
-            }))
-            return [...acc, ...processedDeaths]
+          const processedDeaths = playerDeaths.map(death => ({
+            ...death,
+            playerName: player.name
+          }))
+          return [...acc, ...processedDeaths]
           }
         } catch (e) {
           console.error('Error processing deaths for player:', player.name)
@@ -62,7 +73,7 @@ function DeathContent() {
       <div 
         className="px-4 py-0"
         style={{
-          backgroundImage: 'url("ui/title-green.gif")',
+          backgroundImage: 'url("/ui/title-green.gif")',
           backgroundRepeat: 'repeat-x',
           backgroundPosition: 'left top'
         }}
@@ -105,19 +116,34 @@ function DeathContent() {
                 </tr>
               </thead>
               <tbody>
-                {deaths.map((death, index) => (
-                  <tr key={index} className={index % 2 === 0 ? "bg-backgroundBeige" : "bg-backgroundBeigeDark"}>
-                    <td className="p-2 border border-gray-500 w-48">
-                      {new Date(death.time).toLocaleString('pt-BR')}
-                    </td>
-                    <td className="p-2 border border-gray-500">
-                      {death.playerName} (Level {death.playerLevel})
-                    </td>
-                    <td className="p-2 border border-gray-500">
-                      {death.name.toLowerCase()}
-                    </td>
-                  </tr>
-                ))}
+                {deaths.map((death, index) => {
+                  const date = new Date(death.time);
+                  const dateOnly = date.toLocaleDateString('pt-BR');
+                  const timeOnly = date.toLocaleTimeString('pt-BR');
+
+                  return (
+                    <tr key={index} className={index % 2 === 0 ? "bg-backgroundBeige" : "bg-backgroundBeigeDark"}>
+                      <td className="p-2 border border-gray-500 w-48">
+                        {dateOnly}<br />{timeOnly}
+                      </td>
+                      <td className="p-2 border border-gray-500">
+                        <div className="flex flex-col">
+                          <button
+                            onClick={() => handlePlayerClick(death.playerName)}
+                            className="text-blue hover:text-blue-700 hover:underline cursor-pointer font-medium whitespace-nowrap text-left"
+                            title={`Ver detalhes de ${death.playerName}`}
+                          >
+                            {death.playerName}
+                          </button>
+                          <span className="text-sm">(morreu no Level {death.level})</span>
+                        </div>
+                      </td>
+                      <td className="p-2 border border-gray-500">
+                        {death.name.toLowerCase()}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

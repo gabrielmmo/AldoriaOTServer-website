@@ -6,7 +6,7 @@ function NotFoundContent() {
         <div 
           className="px-4 py-0"
           style={{
-            backgroundImage: 'url("ui/title-green.gif")',
+            backgroundImage: 'url("/ui/title-green.gif")',
             backgroundRepeat: 'repeat-x',
             backgroundPosition: 'left top'
           }}
@@ -15,12 +15,12 @@ function NotFoundContent() {
           style={{
             textShadow: '-1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000'
           }}
-          >Página não encontrada</h1>
+          >Página em manutencão</h1>
         </div>
         
         <div className="ring-1 ring-fontBrown text-fontBrown p-6 ml-1 mr-1 bg-backgroundBeige">
           
-          <img src="assets/manutencao.png" alt="em manutenção" className="w-3/4 h-full object-cover items-center mx-auto" />
+          <img src="/assets/manutencao.png" alt="em manutenção" className="w-3/4 h-full object-cover items-center mx-auto" />
           
         </div>
         <p>&nbsp;</p>

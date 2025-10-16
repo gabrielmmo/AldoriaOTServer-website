@@ -8,7 +8,7 @@ function ForumContent() {
       <div 
         className="px-4 py-0"
         style={{
-          backgroundImage: 'url("ui/title-green.gif")',
+          backgroundImage: 'url("/ui/title-green.gif")',
           backgroundRepeat: 'repeat-x',
           backgroundPosition: 'left top'
         }}

@@ -17,7 +17,7 @@ function Index() {
   const fetchPlayerCount = async () => {
     try {
       const { count, error } = await supabase
-        .from('players')
+        .from('players_v2')
         .select('*', { count: 'exact', head: true })
         // .eq('access', 0)
         // .eq('server', 'New');
@@ -40,7 +40,7 @@ function Index() {
       <div 
         className="absolute inset-0 w-auto h-auto"
         style={{
-          backgroundImage: 'url("wallpapers/landing-background.png")',
+          backgroundImage: 'url("/wallpapers/landing-background.png")',
           backgroundSize: 'cover',
           backgroundPosition: 'center',
           backgroundRepeat: 'no-repeat',
@@ -48,64 +48,112 @@ function Index() {
         }}
       />
 
-      {/* 2. Vocation Artworks - Positioned below title, top aligned */}
-      <div className="absolute h-1/2 top-32 left-0 right-0 flex justify-center">
-        <div className="flex items-center justify-center w-full px-4">
-          {/* Sorcerer */}
-          <div className="z-20 ml-28 -mr-60 ">
-            <img src="assets/artwork-sorcerer.png" alt="Sorcerer" className="max-w-[350px] h-auto" />
-          </div>
-          
-          {/* Druid */}
-          <div className="z-20 ml-0 -mr-60">
-            <img src="assets/artwork-druid.png" alt="Druid" className="max-w-[320px] h-auto" />
-          </div>
-          
-          {/* Knight */}
-          <div className="z-20 -mr-60">
-            <img src="assets/artwork-knight.png" alt="Knight" className="max-w-[350px] h-auto" />
+      {/* --------------- Mobile/Tablet Layout (SM + MD) --------------- */}
+      <div className="lg:hidden">
+        {/* 2. Vocation Artworks - Positioned below title, top aligned */}
+        <div className="absolute h-1/2 top-32 left-0 right-0 flex justify-center">
+          <div className="flex items-center justify-center w-full px-4">
+            {/* Sorcerer */}
+            <div className="z-20 -mr-32 ">
+              <img src="/assets/artwork-sorcerer.png" alt="Sorcerer" className="max-w-[250px] h-auto" />
+            </div>
+            
+            {/* Druid */}
+            <div className="z-20 -mr-32">
+              <img src="/assets/artwork-druid.png" alt="Druid" className="max-w-[220px] h-auto" />
+            </div>
+            
+            {/* Knight */}
+            <div className="z-20 -mr-32">
+              <img src="/assets/artwork-knight.png" alt="Knight" className="max-w-[250px] h-auto" />
+              
+            </div>
+            {/* Paladin */}
+            <div className="z-10 -mr-10">
+            <img src="/assets/artwork-paladin.png" alt="Paladin" className="max-w-[250px] h-auto" />
+            </div>
             
           </div>
-          {/* Paladin */}
-          <div className="z-10 mr-10">
-          <img src="assets/artwork-paladin.png" alt="Paladin" className="max-w-[350px] h-auto" />
-          </div>
-          
         </div>
-      </div>
 
-      {/* 3. Title */}
-      <div className="absolute top-0 left-0 right-0 z-30 pt-8 pb-4">
-        <h1 
-          className="text-4xl font-bart text-white px-4 text-center"
+        {/* Title */}
+        <div className="absolute top-10 left-0 right-0 z-30 pt-8 pb-4">
+          <h1 
+            className="text-4xl font-bart text-white px-4 text-center"
+            style={{
+              textShadow: '-4px 4px 5px #09062B, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000'
+            }}
+          >Você nunca esquecerá seu primeiro Dragão!</h1>
+        </div>
+
+        {/* Mist Overlay */}
+        <div 
+          className="absolute inset-0 pointer-events-none z-20"
           style={{
-            textShadow: '-4px 4px 5px #09062B, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000'
+            background: 'linear-gradient(to bottom, rgba(0, 0, 0, 0) 40%, rgba(4, 17, 33, 0.95) 60%, rgba(0, 0, 0, 1) 100%)'
           }}
-        >Você nunca esquecerá seu primeiro Dragão!</h1>
+        />
       </div>
 
-      {/* 3. Mist Overlay */}
-      <div 
-        className="absolute inset-0 pointer-events-none z-20"
-        style={{
-          background: 'linear-gradient(to bottom, rgba(0, 0, 0, 0) 40%, rgba(4, 17, 33, 0.95) 60%, rgba(0, 0, 0, 1) 100%)'
-        }}
-      />
+      {/* --------------- Desktop Layout (LG+) --------------- */}
+      <div className="hidden lg:block">
+        {/* 2. Vocation Artworks - Positioned below title, top aligned */}
+        <div className="absolute h-1/2 top-32 left-0 right-0 flex justify-center">
+          <div className="flex items-center justify-center w-full px-4">
+            {/* Sorcerer */}
+            <div className="z-20 -mr-36 ">
+              <img src="/assets/artwork-sorcerer.png" alt="Sorcerer" className="max-w-[350px] h-auto" />
+            </div>
+            
+            {/* Druid */}
+            <div className="z-20 -mr-20">
+              <img src="/assets/artwork-druid.png" alt="Druid" className="max-w-[320px] h-auto" />
+            </div>
+            
+            {/* Knight */}
+            <div className="z-20 -ml-20">
+              <img src="/assets/artwork-knight.png" alt="Knight" className="max-w-[350px] h-auto" />
+              
+            </div>
+            {/* Paladin */}
+            <div className="z-10 -ml-36">
+            <img src="/assets/artwork-paladin.png" alt="Paladin" className="max-w-[350px] h-auto" />
+            </div>
+            
+          </div>
+        </div>
 
-      {/* 4. Enter Area*/}
-      <div className="absolute bottom-24 left-0 right-0 h-1/2 flex flex-col items-center justify-center z-30">
+        {/* Title */}
+        <div className="absolute top-5 left-0 right-0 z-30 pt-8 pb-4">
+          <h1 
+            className="text-4xl font-bart text-white px-4 text-center"
+            style={{
+              textShadow: '-4px 4px 5px #09062B, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000'
+            }}
+          >Você nunca esquecerá seu primeiro Dragão!</h1>
+        </div>
 
+        {/* Mist Overlay */}
+        <div 
+          className="absolute inset-0 pointer-events-none z-20"
+          style={{
+            background: 'linear-gradient(to bottom, rgba(0, 0, 0, 0) 40%, rgba(4, 17, 33, 0.95) 60%, rgba(0, 0, 0, 1) 100%)'
+          }}
+        />
+      </div>
+
+      {/* --------------- Enter Area for Mobile/Tablet (SM + MD) --------------- */}
+      <div className="lg:hidden absolute bottom-24 left-0 right-0 h-1/2 flex flex-col items-center justify-center z-30">
         {/* Dragon Logo - Two pieces that scale together */}
         <div className="flex flex-col items-center w-full max-w-sm px-4">
           <div className="w-full max-w-md relative z-20">
             <img 
-              src="assets/dragon-top.png" 
+              src="/assets/dragon-top.png" 
               alt="Dragon Logo Top" 
               className="w-[250px] mx-auto h-auto"
             />
             {/* Number of players in the database */}
             <p className="left-1/2 -translate-x-1/2 text-yellow-400 text-[11px] text-center bg-black rounded-full absolute w-32 h-8" style={{lineHeight: '1', paddingTop: '4px'}}>{playerCount}<br/>Jogadores</p>
-      
           </div>
       
           <div className="w-full max-w-md -mt-8 relative z-10">
@@ -139,15 +187,60 @@ function Index() {
               className="block w-full"
             >
               <img 
-                src="assets/dragon-bottom.png" 
+                src="/assets/dragon-bottom.png" 
                 alt="Play Button" 
                 className="w-full h-auto"
               />
             </button>
           </div>
-          
         </div>
       </div>
+
+        {/* --------------- Enter Area for Desktop (LG+) --------------- */}
+        <div className="hidden lg:flex absolute bottom-24 left-0 right-0 h-1/2 flex-col items-center justify-center z-30">
+          {/* Dragon Full Logo - One Piece */}
+          <div className="flex justify-center items-center -mt-12 relative z-10">
+            <div className="relative">
+              <button 
+                onClick={() => {
+                  // Clear cache
+                  if (window.caches) {
+                    caches.keys().then((names) => {
+                      names.forEach(name => {
+                        caches.delete(name);
+                      });
+                    });
+                  }
+                  // Clear local storage except for specific items we want to keep
+                  const playerSearchTerm = localStorage.getItem('playerSearchTerm');
+                  localStorage.clear();
+                  if (playerSearchTerm) {
+                    localStorage.setItem('playerSearchTerm', playerSearchTerm);
+                  }
+                  // Force reload all assets by adding timestamp to URLs
+                  const timestamp = new Date().getTime();
+                  const images = document.getElementsByTagName('img');
+                  Array.from(images).forEach(img => {
+                    if (img.src) {
+                      img.src = img.src.split('?')[0] + '?v=' + timestamp;
+                    }
+                  });
+                  // Navigate to main page
+                  window.location.href = '/main';
+                }} 
+                className="flex justify-center items-center"
+              >
+                <img 
+                  src="/assets/dragon-full.png" 
+                  alt="Play Button" 
+                  className="w-[1000px] h-auto"
+                />
+              </button>
+              {/* Number of players in the database */}
+              <p className="absolute bottom-[29%] left-1/2 -translate-x-1/2 text-yellow-400 text-xs text-center bg-black rounded-full w-32 h-8 flex flex-col justify-center" >{playerCount}<br/>Jogadores</p>
+            </div>
+          </div>
+        </div>
 
     </section>
   )

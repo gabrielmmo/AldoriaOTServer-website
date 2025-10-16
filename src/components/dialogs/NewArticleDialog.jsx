@@ -1,153 +1,156 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect } from 'react'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../contexts/AuthContext'
-import ReactQuill from 'react-quill'
-import 'react-quill/dist/quill.snow.css'
+
+const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif']
+const MAX_TITLE_LENGTH = 70
+const STORAGE_BUCKET = 'public_external'
+const STORAGE_FOLDER = 'articles'
+
+const CATEGORIES = [
+  { value: 'community', label: 'Comunidade', icon: '/ui/news_community.gif' },
+  { value: 'dev', label: 'Desenvolvimento', icon: '/ui/news_dev.gif' },
+  { value: 'support', label: 'Suporte', icon: '/ui/news_support.gif' },
+]
 
 function NewArticleDialog({ isOpen, onClose, onSuccess, editingArticle = null }) {
   const { user } = useAuth()
+  
+  // Form state
+  const [title, setTitle] = useState('')
+  const [htmlBody, setHtmlBody] = useState('')
+  const [category, setCategory] = useState('community')
+  
+  // UI state
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
   const [success, setSuccess] = useState(false)
-  const [title, setTitle] = useState('')
-  const [message, setMessage] = useState('')
-  const [category, setCategory] = useState('technical')
-  // Removed editorMode state - now using combined editor
-  const [selectedImage, setSelectedImage] = useState(null)
+  const [activeTab, setActiveTab] = useState('code') // 'code' or 'preview'
+  
+  // Image upload state
+  const [uploadedImages, setUploadedImages] = useState([])
+  const [imageUploading, setImageUploading] = useState(false)
+  const [showImageUpload, setShowImageUpload] = useState(false)
 
-  const categories = [
-    { value: 'community', label: 'Comunidade', icon: 'ui/news_community.gif' },
-    { value: 'dev', label: 'Desenvolvimento', icon: 'ui/news_dev.gif' },
-    { value: 'support', label: 'Suporte', icon: 'ui/news_support.gif' },
-  ]
-
-  // Rich Text Editor configuration
-  const modules = {
-    toolbar: [
-      ['bold', 'italic', 'underline', 'strike'],
-      [{ 'list': 'bullet' }],
-      [{ 'color': [] }, { 'background': [] }],
-      ['link'],
-      ['clean']
-    ],
+  // Generate unique filename for uploaded images
+  const generateFileName = (originalName) => {
+    const timestamp = Date.now()
+    const randomId = Math.random().toString(36).substring(2)
+    const fileExt = originalName.split('.').pop()
+    return `${timestamp}-${randomId}.${fileExt}`
   }
 
-  const formats = [
-    'header', 'bold', 'italic', 'underline', 'strike',
-    'list', 'bullet', 'color', 'background', 'link'
-  ]
+  // Handle image file selection and upload
+  const handleImageUpload = async (e) => {
+    const files = Array.from(e.target.files || [])
+    if (files.length === 0) return
 
-  const handleEditorChange = (content, delta, source, editor) => {
-    setMessage(content)
-  }
-
-  const handleImageUpload = (event) => {
-    const file = event.target.files[0]
-    if (file) {
-      const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif']
-      if (allowedTypes.includes(file.type)) {
-        setSelectedImage(file)
-      } else {
-        alert('Por favor, selecione apenas arquivos de imagem (JPG, JPEG, PNG, GIF)')
-        event.target.value = ''
-      }
-    }
-  }
-
-  const handleSubmit = async (e) => {
-    e.preventDefault()
+    setImageUploading(true)
     setError(null)
-    setSuccess(false)
-    setLoading(true)
 
     try {
-      // Check if user is authenticated
-      if (!user) {
-        throw new Error('Você precisa estar logado para criar um artigo.')
-      }
+      const uploadPromises = files.map(async (file) => {
+        // Validate file type
+        if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+          throw new Error(`Arquivo ${file.name} não é uma imagem válida`)
+        }
 
-      let imageUrl = null
+        const fileName = generateFileName(file.name)
+        const filePath = `${STORAGE_FOLDER}/${fileName}`
 
-      // Upload image if selected
-      if (selectedImage) {
-        // Generate unique filename
-        const fileExt = selectedImage.name.split('.').pop()
-        const fileName = `${Date.now()}-${Math.random().toString(36).substring(2)}.${fileExt}`
-        const filePath = `articles/${fileName}`
-
-        // Upload to Supabase Storage
-        const { data: uploadData, error: uploadError } = await supabase.storage
-          .from('public_external')
-          .upload(filePath, selectedImage, {
+        const { error: uploadError } = await supabase.storage
+          .from(STORAGE_BUCKET)
+          .upload(filePath, file, {
             cacheControl: '3600',
             upsert: false
           })
 
         if (uploadError) {
-          throw new Error(`Erro ao fazer upload da imagem: ${uploadError.message}`)
+          throw new Error(`Erro ao fazer upload de ${file.name}: ${uploadError.message}`)
         }
 
-        // Get public URL
         const { data: urlData } = supabase.storage
-          .from('public_external')
+          .from(STORAGE_BUCKET)
           .getPublicUrl(filePath)
 
-        imageUrl = urlData.publicUrl
+        return {
+          id: Date.now() + Math.random(),
+          fileName: file.name,
+          url: urlData.publicUrl
+        }
+      })
+
+      const results = await Promise.all(uploadPromises)
+      setUploadedImages(prev => [...prev, ...results])
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setImageUploading(false)
+    }
+  }
+
+  // Copy image tag to clipboard
+  const copyToClipboard = async (url, fileName) => {
+    const imgTag = `<img src="${url}" alt="${fileName}" />`
+    try {
+      await navigator.clipboard.writeText(imgTag)
+      alert('Tag copiado para a área de transferência!')
+    } catch (err) {
+      // Fallback for older browsers
+      const textArea = document.createElement('textarea')
+      textArea.value = imgTag
+      document.body.appendChild(textArea)
+      textArea.select()
+      document.execCommand('copy')
+      document.body.removeChild(textArea)
+      alert('Tag copiado para a área de transferência!')
+    }
+  }
+
+  // Handle form submission
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    if (!user) {
+      setError('Você precisa estar logado para criar um artigo.')
+      return
+    }
+
+    setError(null)
+    setSuccess(false)
+    setLoading(true)
+
+    try {
+      // Save article to database
+      const articleData = {
+        title,
+        category,
+        html_body: htmlBody,
+        author: user.id
       }
 
-      // Insert or update article with image URL
-      let error
+      let result
       if (editingArticle) {
-        // Update existing article
-        const updateData = {
-          title,
-          category,
-          html_body: message
-        }
-        
-        // Only update image if a new one was selected
-        if (imageUrl) {
-          updateData.image = imageUrl
-        }
-        
-        const result = await supabase
+        result = await supabase
           .from('news_article')
-          .update(updateData)
+          .update(articleData)
           .eq('id', editingArticle.id)
-        
-        error = result.error
       } else {
-        // Insert new article
-        const result = await supabase
+        result = await supabase
           .from('news_article')
-          .insert([
-            {
-              title,
-              category,
-              html_body: message,
-              image: imageUrl,
-              author: user.id
-              // id and created_at are auto-generated by the database
-            }
-          ])
-        
-        error = result.error
+          .insert([articleData])
       }
 
-      if (error) throw error
+      if (result.error) throw result.error
 
+      // Success - clean up and close
       setSuccess(true)
-      setTitle('')
-      setMessage('')
-      setSelectedImage(null)
-      
-      // Refresh the news list
+      resetForm()
       onSuccess()
-      
-      // Close dialog after showing success message
+
       setTimeout(() => {
         onClose()
       }, 1500)
+
     } catch (err) {
       setError(err.message)
     } finally {
@@ -155,75 +158,103 @@ function NewArticleDialog({ isOpen, onClose, onSuccess, editingArticle = null })
     }
   }
 
-  // Reset states when dialog opens or load editing data
+  // Reset form to initial state
+  const resetForm = () => {
+    setTitle('')
+    setHtmlBody('')
+    setCategory('community')
+    setUploadedImages([])
+    setActiveTab('code')
+    setShowImageUpload(false)
+    setError(null)
+    setSuccess(false)
+    setLoading(false)
+  }
+
+  // Initialize form when dialog opens
   useEffect(() => {
     if (isOpen) {
+      if (editingArticle) {
+        setTitle(editingArticle.title || '')
+        setHtmlBody(editingArticle.html_body || '')
+        setCategory(editingArticle.category || 'community')
+      } else {
+        resetForm()
+      }
+      setUploadedImages([])
+      setActiveTab('code')
+      setShowImageUpload(false)
       setError(null)
       setSuccess(false)
       setLoading(false)
-      
-      if (editingArticle) {
-        // Pre-fill form with existing article data
-        setTitle(editingArticle.title || '')
-        setMessage(editingArticle.html_body || '')
-        setCategory(editingArticle.category || 'technical')
-        setSelectedImage(null) // Don't pre-load existing image file
-      } else {
-        // Reset form for new article
-        setTitle('')
-        setMessage('')
-        setCategory('technical')
-        setSelectedImage(null)
-      }
     }
   }, [isOpen, editingArticle])
+
+  // Clean up when dialog closes
+  useEffect(() => {
+    if (!isOpen) {
+      resetForm()
+    }
+  }, [isOpen])
 
   if (!isOpen) return null
 
   return (
     <div className="fixed -inset-6 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
       <div className="new-article-dialog bg-backgroundBeige border-4 border-gray-500 ring-1 ring-black max-w-2xl w-full max-h-[90vh] flex flex-col relative">
+        
         {/* Header */}
         <div 
           className="px-4 py-0 flex justify-between items-center"
           style={{
-            backgroundImage: 'url("ui/title-blue.jpg")',
+            backgroundImage: 'url("/ui/title-blue.jpg")',
             backgroundRepeat: 'repeat-x',
             backgroundPosition: 'left top'
           }}
         >
-          <h1 className="text-fontBeige font-martel text-2xl flex items-center"
-          style={{
-            textShadow: '-1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000'
-          }}
-          >{editingArticle ? 'Editar Artigo' : 'Adicionar Artigo'}</h1>
+          <h1 
+            className="text-fontBeige font-martel text-2xl flex items-center"
+            style={{
+              textShadow: '-1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000'
+            }}
+          >
+            {editingArticle ? 'Editar Artigo' : 'Adicionar Artigo'}
+          </h1>
           <button 
             onClick={onClose}
-            className="text-blue hover:text-red-500"
+            className="text-blue hover:text-red-500 transition-colors"
+            aria-label="Fechar"
           >
-            <svg width="24"  height="24"  viewBox="0 0 24 24"  fill="currentColor"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M19 2h-14a3 3 0 0 0 -3 3v14a3 3 0 0 0 3 3h14a3 3 0 0 0 3 -3v-14a3 3 0 0 0 -3 -3zm-9.387 6.21l.094 .083l2.293 2.292l2.293 -2.292a1 1 0 0 1 1.497 1.32l-.083 .094l-2.292 2.293l2.292 2.293a1 1 0 0 1 -1.32 1.497l-.094 -.083l-2.293 -2.292l-2.293 2.292a1 1 0 0 1 -1.497 -1.32l.083 -.094l2.292 -2.293l-2.292 -2.293a1 1 0 0 1 1.32 -1.497z" /></svg>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+              <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+              <path d="M19 2h-14a3 3 0 0 0 -3 3v14a3 3 0 0 0 3 3h14a3 3 0 0 0 3 -3v-14a3 3 0 0 0 -3 -3zm-9.387 6.21l.094 .083l2.293 2.292l2.293 -2.292a1 1 0 0 1 1.497 1.32l-.083 .094l-2.292 2.293l2.292 2.293a1 1 0 0 1 -1.32 1.497l-.094 -.083l-2.293 -2.292l-2.293 2.292a1 1 0 0 1 -1.497 -1.32l.083 -.094l2.292 -2.293l-2.292 -2.293a1 1 0 0 1 1.32 -1.497z" />
+            </svg>
           </button>
         </div>
 
         {/* Content */}
         <div className="p-4 space-y-4 overflow-y-auto flex-1">
-          {/* Feedback Messages */}
+          
+          {/* Error Message */}
           {error && (
             <div className="bg-backgroundBeigeDark border-4 border-gray-500 text-[#EF001A] px-4 py-2 flex items-center gap-2">
-              <img src="ui/attentionsign.gif" className="w-8" />
+              <img src="/ui/attentionsign.gif" className="w-8" alt="Erro" />
               <div>
                 <p className="font-bold">O seguinte erro ocorreu:</p>
-                {error}
+                <p>{error}</p>
               </div>
             </div>
           )}
           
+          {/* Success Message */}
           {success && (
             <div className="bg-backgroundBeigeDark border-4 border-gray-500 text-green-700 px-4 py-2 flex items-center gap-2">
               <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
               </svg>
-              <p className="font-bold">Artigo postado com sucesso!</p>
+              <p className="font-bold">
+                {editingArticle ? 'Artigo atualizado com sucesso!' : 'Artigo publicado com sucesso!'}
+              </p>
             </div>
           )}
 
@@ -235,8 +266,8 @@ function NewArticleDialog({ isOpen, onClose, onSuccess, editingArticle = null })
                 Categoria:
               </label>
               <div className="bg-backgroundBeigeDark p-3 border-2 border-[#FAF0D7] ring-2 ring-[#5F4D41] shadow-[5px_8px_4px_rgba(135,96,63,0.9)] space-y-2">
-                {categories.map(cat => (
-                  <label key={cat.value} className="flex items-center gap-3 cursor-pointer hover:bg-[#E6D5B9] p-1 rounded">
+                {CATEGORIES.map(cat => (
+                  <label key={cat.value} className="flex items-center gap-3 cursor-pointer hover:bg-[#E6D5B9] p-1 rounded transition-colors">
                     <input
                       type="radio"
                       name="category"
@@ -256,123 +287,163 @@ function NewArticleDialog({ isOpen, onClose, onSuccess, editingArticle = null })
             {/* Title Input */}
             <div className="space-y-2">
               <label className="block text-[#5A2800] font-bold">Título</label>
-              <div 
-                className="px-4 py-0.5"
-                style={{
-                  backgroundImage: 'url("ui/title-red.gif")',
-                  backgroundRepeat: 'repeat-x',
-                  backgroundPosition: 'left top'
-                }}
-              >
-                <input
-                  type="text"
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  className="w-full bg-transparent text-white font-bold text-sm focus:outline-none"
-                  required
-                  maxLength={70}
-                />
-              </div>
+              
+              <input
+                type="text"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                className="w-full bg-white text-black font-regular text-lg p-2 focus:outline placeholder-gray-300"
+                placeholder="Digite o título do artigo..."
+                required
+                maxLength={MAX_TITLE_LENGTH}
+              />
+              <p className="text-xs text-gray-600">
+                {title.length}/{MAX_TITLE_LENGTH} caracteres
+              </p>
             </div>
 
-            {/* Rich Text Editor */}
+            {/* HTML Body Editor */}
             <div className="space-y-2">
               <label className="block text-[#5A2800] font-bold">Corpo</label>
-
-              <ReactQuill
-                theme="snow"
-                value={message}
-                onChange={handleEditorChange}
-                modules={modules}
-                formats={formats}
-                className="bg-white"
-                style={{
-                  minHeight: '200px'
-                }}
-              />
-
-              {/* Hidden input to maintain form validation */}
-              <input
-                type="hidden"
-                value={message}
-                required
-              />
-            </div>
-
-            {/* Image Attachment */}
-            <div className="space-y-2">
-              <label className="block text-[#5A2800] font-bold">Imagem (opcional)</label>
-              <div className="bg-backgroundBeigeDark p-3 border-2 border-[#FAF0D7] ring-2 ring-[#5F4D41] shadow-[5px_8px_4px_rgba(135,96,63,0.9)]">
-
-                {/* File Input */}
-                <div className="flex items-center gap-3 mb-3">
-                  <input
-                    type="file"
-                    accept="image/jpeg,image/jpg,image/png,image/gif"
-                    onChange={handleImageUpload}
-                    className="text-sm text-[#5A2800] file:mr-4 file:py-1 file:px-2 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-[#FAF0D7] file:text-[#5A2800] hover:file:bg-[#E6D5B9]"
-                    id="image-upload"
-                  />
-                </div>
-
-                {/* Image Preview */}
-                {(selectedImage || (editingArticle && editingArticle.image)) && (
-                  <div className="space-y-2">
-                    <div className="flex items-center gap-2">
-                      <span className="text-[#5A2800] font-semibold">Preview:</span>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSelectedImage(null)
-                          // Reset file input
-                          const fileInput = document.getElementById('image-upload')
-                          if (fileInput) fileInput.value = ''
-                        }}
-                        className="text-red-600 hover:text-red-800 text-sm underline"
-                      >
-                        Remover
-                      </button>
-                    </div>
-                    <div className="py-8 bg-backgroundBeige">
-                      <img
-                        src={selectedImage ? URL.createObjectURL(selectedImage) : editingArticle.image}
-                        alt="Preview"
-                        className="max-w-full max-h-48 object-contain mx-auto"
-                        onLoad={() => {
-                          if (selectedImage) URL.revokeObjectURL(selectedImage)
-                        }}
-                      />
-                    </div>
-                  </div>
-                )}
-
-                {/* No Image Selected */}
-                {!selectedImage && !(editingArticle && editingArticle.image) && (
-                  <div className="text-[#5A2800] text-sm italic">
-                    Nenhuma imagem selecionada
-                  </div>
-                )}
+              <div className="flex items-center justify-start gap-2">
+                
+                <button
+                  type="button"
+                  onClick={() => window.open('https://html5-editor.net/', '_blank')}
+                  className="text-xs bg-blue text-white px-3 py-1 rounded hover:bg-blue-700 transition-colors flex items-center gap-1"
+                >
+                  Editor HTML 
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                    <path d="M12 6h-6a2 2 0 0 0 -2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-6" />
+                    <path d="M11 13l9 -9" />
+                    <path d="M15 4h5v5" />
+                  </svg>
+                </button>
+                  
+                <button
+                  type="button"
+                  onClick={() => setShowImageUpload(!showImageUpload)}
+                  className="text-xs bg-blue text-white px-3 py-1 rounded hover:bg-blue-700 transition-colors"
+                >
+                  {showImageUpload ? 'Esconder Imagens' : 'Incluir Imagens'}
+                </button>
               </div>
+
+              {/* Image Upload Section */}
+              {showImageUpload && (
+                <div className="bg-backgroundBeigeDark p-3 border-2 border-[#FAF0D7] ring-2 ring-[#5F4D41] space-y-2">
+                  <div className="flex items-center gap-2">
+                    <label className="cursor-pointer bg-blue text-white px-4 py-2 rounded hover:bg-blue-700 transition-colors text-sm">
+                      {imageUploading ? 'Fazendo Upload...' : 'Selecionar Imagens'}
+                      <input
+                        type="file"
+                        accept={ALLOWED_IMAGE_TYPES.join(',')}
+                        multiple
+                        onChange={handleImageUpload}
+                        disabled={imageUploading}
+                        className="hidden"
+                      />
+                    </label>
+                    <span className="text-xs text-gray-600">
+                      {uploadedImages.length} imagem(ns) enviada(s)
+                    </span>
+                  </div>
+
+                  {/* Uploaded Images List */}
+                  {uploadedImages.length > 0 && (
+                    <div className="space-y-2 max-h-40 overflow-y-auto">
+                      {uploadedImages.map((img) => (
+                        <div key={img.id} className="bg-backgroundBeige p-2 rounded flex items-center justify-between gap-2">
+                          <div className="flex-1 min-w-0">
+                            <p className="text-xs font-bold text-[#5A2800] truncate">{img.fileName}</p>
+                            <p className="text-xs text-gray-600 truncate font-mono">{img.url}</p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => copyToClipboard(img.url, img.fileName)}
+                            className="flex-shrink-0 bg-green-600 text-white px-3 py-1 rounded text-xs hover:bg-green-700 transition-colors"
+                          >
+                            Copiar Tag
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Tabs */}
+              <div className="flex border-b-2 border-[#5F4D41]">
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('code')}
+                  className={`px-4 py-2 font-bold transition-colors ${
+                    activeTab === 'code'
+                      ? 'bg-[#5F4D41] text-white'
+                      : 'bg-backgroundBeigeDark text-[#5A2800] hover:bg-[#E6D5B9]'
+                  }`}
+                >
+                  Código
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('preview')}
+                  className={`px-4 py-2 font-bold transition-colors ${
+                    activeTab === 'preview'
+                      ? 'bg-[#5F4D41] text-white'
+                      : 'bg-backgroundBeigeDark text-[#5A2800] hover:bg-[#E6D5B9]'
+                  }`}
+                >
+                  Preview
+                </button>
+              </div>
+
+              {/* Code Tab */}
+              {activeTab === 'code' && (
+                <textarea
+                  value={htmlBody}
+                  onChange={(e) => setHtmlBody(e.target.value)}
+                  className="w-full h-64 p-3 font-mono text-sm border-2 border-[#5F4D41] bg-white text-[#5A2800] focus:outline-none focus:ring-2 focus:ring-blue"
+                  placeholder="Cole seu código HTML aqui...&#10;&#10;Exemplo:&#10;<p>Texto do artigo</p>&#10;<img src='URL_DA_IMAGEM' alt='descrição' />&#10;<ul>&#10;  <li>Item 1</li>&#10;  <li>Item 2</li>&#10;</ul>"
+                  required
+                />
+              )}
+
+              {/* Preview Tab */}
+              {activeTab === 'preview' && (
+                <div className="w-full min-h-[16rem] p-3 border-2 border-[#5F4D41] bg-white overflow-auto">
+                  {htmlBody ? (
+                    <div
+                      className="text-[#5A2800] text-sm leading-relaxed article-content"
+                      dangerouslySetInnerHTML={{ __html: htmlBody }}
+                    />
+                  ) : (
+                    <p className="text-gray-400 text-sm">Nenhum conteúdo para visualizar</p>
+                  )}
+                </div>
+              )}
             </div>
 
             {/* Submit Button */}
             <div className="flex justify-end">
               <button
                 type="submit"
-                disabled={loading || success}
+                disabled={loading || success || !title.trim() || !htmlBody.trim()}
                 className="
-                bg-[#0010CB] hover:bg-[#005EEE] text-[#FCD954] font-martel px-12 py-1 border-2 border-black rounded-md 
-                [background:linear-gradient(180deg,#0a2bb8_0%,#0b42ff_38%,#0b4bff_50%,#0b35e2_62%,#08259d_100%)]
-                disabled:opacity-50 disabled:cursor-not-allowed
+                  bg-[#0010CB] hover:bg-[#005EEE] text-[#FCD954] font-martel px-12 py-1 border-2 border-black rounded-md 
+                  [background:linear-gradient(180deg,#0a2bb8_0%,#0b42ff_38%,#0b4bff_50%,#0b35e2_62%,#08259d_100%)]
+                  disabled:opacity-50 disabled:cursor-not-allowed transition-all
                 "
                 style={{
                   textShadow: '-1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000',
                   boxShadow: 'inset 0 1px 0 rgba(255,255,255,.35), inset 0 -2px 0 rgba(0, 0, 0, 0.45), inset 0 0 0 1px #0a1f86'
                 }}
               >
-                {loading ? 'Carregando' : success ? (editingArticle ? 'Atualizado' : 'Publicado') : (editingArticle ? 'Atualizar' : 'Publicar')}
+                {loading ? 'Processando' : success ? (editingArticle ? 'Atualizado' : 'Publicado') : (editingArticle ? 'Atualizar' : 'Publicar')}
               </button>
             </div>
+
           </form>
         </div>
       </div>

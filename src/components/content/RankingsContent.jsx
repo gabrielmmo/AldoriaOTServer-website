@@ -1,48 +1,12 @@
 import { useAuth } from '../../contexts/AuthContext'
 import { useState, useEffect, useRef } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
-
-const VOCATION_MAP = {
-  0: 'None',
-  13: 'None',
-  1: 'Sorcerer',
-  9: 'Sorcerer',
-  2: 'Druid',
-  10: 'Druid',
-  3: 'Paladin',
-  11: 'Paladin',
-  4: 'Knight',
-  12: 'Knight',
-  5: 'Sorcerer',
-  6: 'Druid',
-  7: 'Paladin',
-  8: 'Knight'
-}
-
-const SKILL_OPTIONS = [
-  'magic_level',
-  'fist',
-  'club',
-  'sword',
-  'axe',
-  'distance',
-  'shielding',
-  'fishing'
-]
-
-const SKILL_DISPLAY_NAMES = {
-  'magic_level': 'Magic Level',
-  'fist': 'Fist',
-  'club': 'Club',
-  'sword': 'Sword',
-  'axe': 'Axe',
-  'distance': 'Distance',
-  'shielding': 'Shielding',
-  'fishing': 'Fishing'
-}
+import { VOCATION_MAP, SKILL_OPTIONS, SKILL_DISPLAY_NAMES, VOCATION_GROUPS } from '../../constants'
 
 function RankingsContent() {
-  const { user } = useAuth()
+  const { user, isStaff } = useAuth()
+  const navigate = useNavigate()
   const fileInputRef = useRef(null)
   const [players, setPlayers] = useState([])
   const [loading, setLoading] = useState(true)
@@ -130,9 +94,9 @@ function RankingsContent() {
 
       // Query the players table
       const { data, error } = await supabase
-        .from('players')
+        .from('players_v2')
         .select('*')
-        .eq('access', 0)
+        .lte('access', 2)  // Less than or equal to 2 (includes players, tutors, and GMs)
         .order('level', { ascending: false })
 
       if (error) throw error
@@ -163,9 +127,24 @@ function RankingsContent() {
     return player[skillName] || 0
   }
 
+  const handlePlayerClick = (playerName, server) => {
+    // Navigate to the players page with the player name and server as URL parameters
+    const params = new URLSearchParams()
+    params.set('player', playerName)
+    if (server !== 'New') { // Only add server param if it's not the default
+      params.set('server', server)
+    }
+    navigate(`/main/jogadores?${params.toString()}`)
+  }
+
   const filteredPlayers = players
     .filter(player => {
-      if (filters.vocation && player.vocation_name !== filters.vocation) return false
+      // If a vocation filter is selected, check if the player's vocation ID matches any in the group
+      if (filters.vocation) {
+        const vocGroup = VOCATION_GROUPS[filters.vocation] || [];
+        const playerVocId = Object.entries(VOCATION_MAP).find(([id, name]) => name === player.vocation_name)?.[0];
+        return vocGroup.includes(Number(playerVocId));
+      }
       if (filters.server === 'novo' && player.server !== 'New') return false
       if (filters.server === 'antigo' && player.server !== 'Old') return false
       return true
@@ -185,7 +164,7 @@ function RankingsContent() {
       <div 
         className="px-4 py-0"
         style={{
-          backgroundImage: 'url("ui/title-green.gif")',
+          backgroundImage: 'url("/ui/title-green.gif")',
           backgroundRepeat: 'repeat-x',
           backgroundPosition: 'left top'
         }}
@@ -200,16 +179,17 @@ function RankingsContent() {
       <div className="ring-1 ring-fontBrown text-fontBrown p-6 ml-1 mr-1 bg-backgroundBeige">
         
           {/* Update info row with timestamp and update button */}
-          <div className="flex justify-between items-center mb-6">
+          <div className="flex justify-between items-center mb-0">
             {/* Last update time - Visible for all users */}
-            {lastModified && (
+            {/* {lastModified && (
               <div className="text-sm font-bold text-red-500">
                 Última atualização: {lastModified.toLocaleString('pt-BR')}
               </div>
-            )}
+            )} */}
 
-            {/* Update button - Only visible for authenticated users */}
-            {user && (
+            {/* Update button - Only visible for staff users */}
+            {/*
+            {isStaff && (
               <div className="flex items-center gap-1">
                 <a 
                   onClick={handleFileSelect} 
@@ -227,6 +207,7 @@ function RankingsContent() {
                 />
               </div>
             )}
+            */}
           </div>
 
         {/* Filter Section */}
@@ -244,11 +225,9 @@ function RankingsContent() {
                   className="w-full p-2 border border-gray-400 rounded bg-white"
                 >
                   <option value="">Todas</option>
-                  <option value="None">None</option>
-                  <option value="Knight">Knight</option>
-                  <option value="Paladin">Paladin</option>
-                  <option value="Sorcerer">Sorcerer</option>
-                  <option value="Druid">Druid</option>
+                  {Object.keys(VOCATION_GROUPS).map(vocation => (
+                    <option key={vocation} value={vocation}>{vocation}</option>
+                  ))}
                 </select>
               </div>
               <div>
@@ -326,7 +305,17 @@ function RankingsContent() {
                     {filteredPlayers.map((player, index) => (
                       <tr key={index} className={index % 2 === 0 ? 'bg-backgroundBeige' : 'bg-backgroundBeigeDark'}>
                         <td className="p-2 border border-gray-500 text-center font-bold">{index + 1}</td>
-                        <td className="p-2 border border-gray-500">{player.name}</td>
+                        <td className="p-2 border border-gray-500">
+                          <div className="min-w-[120px]">
+                            <button
+                              onClick={() => handlePlayerClick(player.name, player.server)}
+                              className="text-blue hover:text-blue-700 hover:underline cursor-pointer font-medium whitespace-nowrap text-left"
+                              title={`Ver detalhes de ${player.name}`}
+                            >
+                              {player.name}
+                            </button>
+                          </div>
+                        </td>
                         <td className="p-2 border border-gray-500">{player.level}</td>
                         <td className="p-2 border border-gray-500">{player.vocation_name}</td>
                         {filters.skill && (

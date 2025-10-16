@@ -1,4 +1,4 @@
-import { Routes, Route } from 'react-router-dom'
+import { Routes, Route, Navigate } from 'react-router-dom'
 import { useEffect } from 'react'
 import Index from './pages/Index'
 import Main from './pages/Main'
@@ -19,6 +19,9 @@ function App() {
       <Routes>
         <Route path="/" element={<Index />} />
         <Route path="/main" element={<Main />} />
+        <Route path="/main/:section" element={<Main />} />
+        {/* Specific redirects */}
+        <Route path="/loja" element={<Navigate to="/main/shop" replace />} />
       </Routes>
       {/* <ScreenSizeIndicator /> */}
     </div>

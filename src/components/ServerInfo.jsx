@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import { ClientDownloadLink } from '../constants';
 import ImagePreviewDialog from './dialogs/ImagePreviewDialog';
 import { supabase } from '../lib/supabase';
 
@@ -11,7 +10,7 @@ function ServerInfo({ onContentChange }) {
   const fetchPlayerCount = async () => {
     try {
       const { count, error } = await supabase
-        .from('players')
+        .from('players_v2')
         .select('*', { count: 'exact', head: true })
         // .eq('access', 0)
         // .eq('server', 'New');
@@ -49,20 +48,20 @@ function ServerInfo({ onContentChange }) {
               className="w-14 h-14 object-contain mx-auto mb-[-30px] ml-[35px] relative z-20"
             />
           )}
-          <img src="ui/pedestal.gif" className="w-auto left-[10%] relative z-10" alt="Pedestal"/>
+          <img src="/ui/pedestal.gif" className="w-auto left-[10%] relative z-10" alt="Pedestal"/>
           {/* Number of players in the database */}
           <p className="text-yellow-400 text-[10px] text-center bg-black h-6 w-28 ml-8 -mt-10" style={{lineHeight: '1', paddingTop: '1px'}}>{playerCount}<br/>Jogadores</p>
         </div>
         
         <div className="cursor-pointer">
           <img 
-            src="ui/box-free.png" 
+            src="/ui/box-free.png" 
             className="w-auto mt-1.5 relative z-[5] hover:brightness-110" 
             onClick={() => setShowImagePreview(true)}
             alt="Free Server"
           />
           <img 
-            src="ui/box-premium.gif" 
+            src="/ui/box-premium.gif" 
             className="w-auto mt-5 cursor-pointer hover:brightness-110" 
             onClick={() => onContentChange && onContentChange('shop')}
             alt="Premium Shop"
@@ -76,7 +75,7 @@ function ServerInfo({ onContentChange }) {
       <ImagePreviewDialog
         isOpen={showImagePreview}
         onClose={() => setShowImagePreview(false)}
-        imageSrc="assets/newcomer.png"
+        imageSrc="/assets/newcomer.png"
         imageAlt="Newcomer"
       />
 

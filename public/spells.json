@@ -1,0 +1,928 @@
+{
+  "knight": {
+    "spells": [
+      {
+        "name": "Find Person",
+        "words": "exiva",
+        "category": "Suporte",
+        "magic": "0",
+        "level": "8",
+        "mana": "20",
+        "price": "80",
+        "premium": "false"
+      },
+      {
+        "name": "Light",
+        "words": "utevo lux",
+        "category": "Suporte",
+        "magic": "0",
+        "level": "8",
+        "mana": "20",
+        "price": "100",
+        "premium": "false"
+      },
+      {
+        "name": "Magic Rope",
+        "words": "exani tera",
+        "category": "Suporte",
+        "magic": "1",
+        "level": "9",
+        "mana": "20",
+        "price": "200",
+        "premium": "true"
+      },
+      {
+        "name": "Light Healing",
+        "words": "exura",
+        "category": "Cura",
+        "magic": "1",
+        "level": "9",
+        "mana": "20",
+        "price": "170",
+        "premium": "false"
+      },
+      {
+        "name": "Antidote",
+        "words": "exana pox",
+        "category": "Cura",
+        "magic": "1",
+        "level": "10",
+        "mana": "30",
+        "price": "150",
+        "premium": "false"
+      },
+      {
+        "name": "Levitate",
+        "words": "exani hur",
+        "category": "Suporte",
+        "magic": "4",
+        "level": "12",
+        "mana": "50",
+        "price": "500",
+        "premium": "true"
+      },
+      {
+        "name": "Great Light",
+        "words": "utevo gran lux",
+        "category": "Suporte",
+        "magic": "3",
+        "level": "13",
+        "mana": "60",
+        "price": "500",
+        "premium": "false"
+      },
+      {
+        "name": "Haste",
+        "words": "utani hur",
+        "category": "Suporte",
+        "magic": "4",
+        "level": "14",
+        "mana": "60",
+        "price": "600",
+        "premium": "true"
+      },
+      {
+        "name": "Whirlwind Throw",
+        "words": "exori hur",
+        "category": "Ataque",
+        "magic": "4",
+        "level": "15",
+        "mana": "40",
+        "price": "800",
+        "premium": "true"
+      },
+      {
+        "name": "Challenge",
+        "words": "exeta res",
+        "category": "Suporte",
+        "magic": "4",
+        "level": "20",
+        "mana": "30",
+        "price": "2000",
+        "premium": "true"
+      },
+      {
+        "name": "Charge",
+        "words": "utani tempo hur",
+        "category": "Suporte",
+        "magic": "6",
+        "level": "25",
+        "mana": "100",
+        "price": "1300",
+        "premium": "true"
+      },
+      {
+        "name": "Wound Cleansing",
+        "words": "exana mort",
+        "category": "Cura",
+        "magic": "4",
+        "level": "30",
+        "mana": "65",
+        "price": "300",
+        "premium": "true"
+      },
+      {
+        "name": "Groundshaker",
+        "words": "exori mas",
+        "category": "Ataque",
+        "magic": "4",
+        "level": "33",
+        "mana": "160",
+        "price": "1500",
+        "premium": "true"
+      },
+      {
+        "name": "Berserk",
+        "words": "exori",
+        "category": "Ataque",
+        "magic": "5",
+        "level": "35",
+        "mana": "120",
+        "price": "2500",
+        "premium": "true"
+      },
+      {
+        "name": "Fierce Berserk",
+        "words": "exori gran",
+        "category": "Ataque",
+        "magic": "6",
+        "level": "70",
+        "mana": "340",
+        "price": "5000",
+        "premium": "true"
+      }
+    ]
+  },
+  "paladin": {
+    "spells": [
+      {
+        "name": "Find Person",
+        "words": "exiva",
+        "category": "Suporte",
+        "magic": "0",
+        "level": "8",
+        "mana": "20",
+        "price": "80",
+        "premium": "false"
+      },
+      {
+        "name": "Light",
+        "words": "utevo lux",
+        "category": "Suporte",
+        "magic": "0",
+        "level": "8",
+        "mana": "20",
+        "price": "100",
+        "premium": "false"
+      },
+      {
+        "name": "Magic Rope",
+        "words": "exani tera",
+        "category": "Suporte",
+        "magic": "1",
+        "level": "9",
+        "mana": "20",
+        "price": "200",
+        "premium": "true"
+      },
+      {
+        "name": "Light Healing",
+        "words": "exura",
+        "category": "Cura",
+        "magic": "1",
+        "level": "9",
+        "mana": "20",
+        "price": "170",
+        "premium": "false"
+      },
+      {
+        "name": "Antidote",
+        "words": "exana pox",
+        "category": "Cura",
+        "magic": "1",
+        "level": "10",
+        "mana": "30",
+        "price": "150",
+        "premium": "false"
+      },
+      {
+        "name": "Levitate",
+        "words": "exani hur",
+        "category": "Suporte",
+        "magic": "4",
+        "level": "12",
+        "mana": "50",
+        "price": "500",
+        "premium": "true"
+      },
+      {
+        "name": "Great Light",
+        "words": "utevo gran lux",
+        "category": "Suporte",
+        "magic": "3",
+        "level": "13",
+        "mana": "60",
+        "price": "500",
+        "premium": "false"
+      },
+      {
+        "name": "Haste",
+        "words": "utani hur",
+        "category": "Suporte",
+        "magic": "4",
+        "level": "14",
+        "mana": "60",
+        "price": "600",
+        "premium": "true"
+      },
+      {
+        "name": "Food",
+        "words": "exevo pan",
+        "category": "Suporte",
+        "magic": "3",
+        "level": "14",
+        "mana": "120",
+        "price": "300",
+        "premium": "false"
+      },
+      {
+        "name": "Ultimate Healing",
+        "words": "exura vita",
+        "category": "Cura",
+        "magic": "8",
+        "level": "20",
+        "mana": "160",
+        "price": "1000",
+        "premium": "false"
+      },
+      {
+        "name": "Ethereal Spear",
+        "words": "exori con",
+        "category": "Ataque",
+        "magic": "5",
+        "level": "23",
+        "mana": "25",
+        "price": "1100",
+        "premium": "true"
+      },
+      {
+        "name": "Invisible",
+        "words": "utana vid",
+        "category": "Suporte",
+        "magic": "14",
+        "level": "35",
+        "mana": "440",
+        "price": "2000",
+        "premium": "false"
+      },
+      {
+        "name": "Magic Shield",
+        "words": "utamo vita",
+        "category": "Suporte",
+        "magic": "4",
+        "level": "14",
+        "mana": "50",
+        "price": "450",
+        "premium": "false"
+      },
+      {
+        "name": "Intense Healing",
+        "words": "exura gran",
+        "category": "Cura",
+        "magic": "5",
+        "level": "11",
+        "mana": "70",
+        "price": "350",
+        "premium": "false"
+      },
+      {
+        "name": "Divine Healing",
+        "words": "exura san",
+        "category": "Cura",
+        "magic": "10",
+        "level": "35",
+        "mana": "210",
+        "price": "2100",
+        "premium": "true"
+      },
+      {
+        "name": "Divine Missile",
+        "words": "exori san",
+        "category": "Ataque",
+        "magic": "2",
+        "level": "40",
+        "mana": "20",
+        "price": "1800",
+        "premium": "true"
+      },
+      {
+        "name": "Enchant Spear",
+        "words": "exeta con",
+        "category": "Suporte",
+        "magic": "1",
+        "level": "45",
+        "mana": "350",
+        "price": "2000",
+        "premium": "true"
+      },
+      {
+        "name": "Divine Caldera",
+        "words": "exevo mas san",
+        "category": "Ataque",
+        "magic": "13",
+        "level": "50",
+        "mana": "180",
+        "price": "3000",
+        "premium": "true"
+      }
+    ]
+  },
+  "sorcerer": {
+    "spells": [
+      {
+        "name": "Find Person",
+        "words": "exiva",
+        "category": "Suporte",
+        "magic": "0",
+        "level": "8",
+        "mana": "20",
+        "price": "80",
+        "premium": "false"
+      },
+      {
+        "name": "Light",
+        "words": "utevo lux",
+        "category": "Suporte",
+        "magic": "0",
+        "level": "8",
+        "mana": "20",
+        "price": "100",
+        "premium": "false"
+      },
+      {
+        "name": "Magic Rope",
+        "words": "exani tera",
+        "category": "Suporte",
+        "magic": "1",
+        "level": "9",
+        "mana": "20",
+        "price": "200",
+        "premium": "true"
+      },
+      {
+        "name": "Light Healing",
+        "words": "exura",
+        "category": "Cura",
+        "magic": "1",
+        "level": "9",
+        "mana": "20",
+        "price": "170",
+        "premium": "false"
+      },
+      {
+        "name": "Antidote",
+        "words": "exana pox",
+        "category": "Cura",
+        "magic": "1",
+        "level": "10",
+        "mana": "30",
+        "price": "150",
+        "premium": "false"
+      },
+      {
+        "name": "Levitate",
+        "words": "exani hur",
+        "category": "Suporte",
+        "magic": "4",
+        "level": "12",
+        "mana": "50",
+        "price": "500",
+        "premium": "true"
+      },
+      {
+        "name": "Great Light",
+        "words": "utevo gran lux",
+        "category": "Suporte",
+        "magic": "3",
+        "level": "13",
+        "mana": "60",
+        "price": "500",
+        "premium": "false"
+      },
+      {
+        "name": "Haste",
+        "words": "utani hur",
+        "category": "Suporte",
+        "magic": "4",
+        "level": "14",
+        "mana": "60",
+        "price": "600",
+        "premium": "true"
+      },
+      {
+        "name": "Creature Illusion",
+        "words": "utevo res ina",
+        "category": "Suporte",
+        "magic": "20",
+        "level": "23",
+        "mana": "100",
+        "price": "1000",
+        "premium": "false"
+      },
+      {
+        "name": "Ultimate Healing",
+        "words": "exura vita",
+        "category": "Cura",
+        "magic": "8",
+        "level": "20",
+        "mana": "160",
+        "price": "1000",
+        "premium": "false"
+      },
+      {
+        "name": "Strong Haste",
+        "words": "utani gran hur",
+        "category": "Suporte",
+        "magic": "10",
+        "level": "20",
+        "mana": "100",
+        "price": "1300",
+        "premium": "true"
+      },
+      {
+        "name": "Invisible",
+        "words": "utana vid",
+        "category": "Suporte",
+        "magic": "14",
+        "level": "35",
+        "mana": "440",
+        "price": "2000",
+        "premium": "false"
+      },
+      {
+        "name": "Magic Shield",
+        "words": "utamo vita",
+        "category": "Suporte",
+        "magic": "4",
+        "level": "14",
+        "mana": "50",
+        "price": "450",
+        "premium": "false"
+      },
+      {
+        "name": "Intense Healing",
+        "words": "exura gran",
+        "category": "Cura",
+        "magic": "5",
+        "level": "11",
+        "mana": "70",
+        "price": "350",
+        "premium": "false"
+      },
+      {
+        "name": "Energy Strike",
+        "words": "exori vis",
+        "category": "Ataque",
+        "magic": "3",
+        "level": "12",
+        "mana": "20",
+        "price": "800",
+        "premium": "true"
+      },
+      {
+        "name": "Terra Strike",
+        "words": "exori tera",
+        "category": "Ataque",
+        "magic": "2",
+        "level": "13",
+        "mana": "20",
+        "price": "800",
+        "premium": "true"
+      },
+      {
+        "name": "Flame Strike",
+        "words": "exori flam",
+        "category": "Ataque",
+        "magic": "3",
+        "level": "14",
+        "mana": "20",
+        "price": "800",
+        "premium": "true"
+      },
+      {
+        "name": "Ice Strike",
+        "words": "exori frigo",
+        "category": "Ataque",
+        "magic": "2",
+        "level": "15",
+        "mana": "20",
+        "price": "800",
+        "premium": "true"
+      },
+      {
+        "name": "Death Strike",
+        "words": "exori mort",
+        "category": "Ataque",
+        "magic": "3",
+        "level": "16",
+        "mana": "20",
+        "price": "800",
+        "premium": "true"
+      },
+      {
+        "name": "Fire Wave",
+        "words": "exevo flam hur",
+        "category": "Ataque",
+        "magic": "7",
+        "level": "18",
+        "mana": "25",
+        "price": "850",
+        "premium": "false"
+      },
+      {
+        "name": "Energy Beam",
+        "words": "exevo vis lux",
+        "category": "Ataque",
+        "magic": "10",
+        "level": "23",
+        "mana": "40",
+        "price": "1000",
+        "premium": "false"
+      },
+      {
+        "name": "Summon Creature",
+        "words": "utevo res",
+        "category": "Suporte",
+        "magic": "20",
+        "level": "25",
+        "mana": "Varia",
+        "price": "2000",
+        "premium": "false"
+      },
+      {
+        "name": "Ultimate Light",
+        "words": "utevo vis lux",
+        "category": "Suporte",
+        "magic": "12",
+        "level": "26",
+        "mana": "140",
+        "price": "1600",
+        "premium": "true"
+      },
+      {
+        "name": "Cancel Invisibility",
+        "words": "exana ina",
+        "category": "Suporte",
+        "magic": "12",
+        "level": "26",
+        "mana": "200",
+        "price": "1600",
+        "premium": "true"
+      },
+      {
+        "name": "Great Energy Beam",
+        "words": "exevo gran vis lux",
+        "category": "Ataque",
+        "magic": "14",
+        "level": "29",
+        "mana": "110",
+        "price": "1800",
+        "premium": "false"
+      },
+      {
+        "name": "Energy Wave",
+        "words": "exevo vis hur",
+        "category": "Ataque",
+        "magic": "20",
+        "level": "38",
+        "mana": "170",
+        "price": "2500",
+        "premium": "false"
+      },
+      {
+        "name": "Enchant Staff",
+        "words": "exeta vis",
+        "category": "Suporte",
+        "magic": "25",
+        "level": "41",
+        "mana": "80",
+        "price": "2000",
+        "premium": "true"
+      },
+      {
+        "name": "Rage of the Skies",
+        "words": "exevo gran mas vis",
+        "category": "Ataque",
+        "magic": "40",
+        "level": "55",
+        "mana": "650",
+        "price": "6000",
+        "premium": "true"
+      },
+      {
+        "name": "Hell's Core",
+        "words": "exevo gran mas flam",
+        "category": "Ataque",
+        "magic": "40",
+        "level": "60",
+        "mana": "1200",
+        "price": "8000",
+        "premium": "true"
+      }
+    ]
+  },
+  "druid": {
+    "spells": [
+      {
+        "name": "Find Person",
+        "words": "exiva",
+        "category": "Suporte",
+        "magic": "0",
+        "level": "8",
+        "mana": "20",
+        "price": "80",
+        "premium": "false"
+      },
+      {
+        "name": "Light",
+        "words": "utevo lux",
+        "category": "Suporte",
+        "magic": "0",
+        "level": "8",
+        "mana": "20",
+        "price": "100",
+        "premium": "false"
+      },
+      {
+        "name": "Magic Rope",
+        "words": "exani tera",
+        "category": "Suporte",
+        "magic": "1",
+        "level": "9",
+        "mana": "20",
+        "price": "200",
+        "premium": "true"
+      },
+      {
+        "name": "Light Healing",
+        "words": "exura",
+        "category": "Cura",
+        "magic": "1",
+        "level": "9",
+        "mana": "20",
+        "price": "170",
+        "premium": "false"
+      },
+      {
+        "name": "Antidote",
+        "words": "exana pox",
+        "category": "Cura",
+        "magic": "1",
+        "level": "10",
+        "mana": "30",
+        "price": "150",
+        "premium": "false"
+      },
+      {
+        "name": "Levitate",
+        "words": "exani hur",
+        "category": "Suporte",
+        "magic": "4",
+        "level": "12",
+        "mana": "50",
+        "price": "500",
+        "premium": "true"
+      },
+      {
+        "name": "Great Light",
+        "words": "utevo gran lux",
+        "category": "Suporte",
+        "magic": "3",
+        "level": "13",
+        "mana": "60",
+        "price": "500",
+        "premium": "false"
+      },
+      {
+        "name": "Haste",
+        "words": "utani hur",
+        "category": "Suporte",
+        "magic": "4",
+        "level": "14",
+        "mana": "60",
+        "price": "600",
+        "premium": "true"
+      },
+      {
+        "name": "Creature Illusion",
+        "words": "utevo res ina",
+        "category": "Suporte",
+        "magic": "20",
+        "level": "23",
+        "mana": "100",
+        "price": "1000",
+        "premium": "false"
+      },
+      {
+        "name": "Ultimate Healing",
+        "words": "exura vita",
+        "category": "Cura",
+        "magic": "8",
+        "level": "20",
+        "mana": "160",
+        "price": "1000",
+        "premium": "false"
+      },
+      {
+        "name": "Strong Haste",
+        "words": "utani gran hur",
+        "category": "Suporte",
+        "magic": "10",
+        "level": "20",
+        "mana": "100",
+        "price": "1300",
+        "premium": "true"
+      },
+      {
+        "name": "Invisible",
+        "words": "utana vid",
+        "category": "Suporte",
+        "magic": "14",
+        "level": "35",
+        "mana": "440",
+        "price": "2000",
+        "premium": "false"
+      },
+      {
+        "name": "Magic Shield",
+        "words": "utamo vita",
+        "category": "Suporte",
+        "magic": "4",
+        "level": "14",
+        "mana": "50",
+        "price": "450",
+        "premium": "false"
+      },
+      {
+        "name": "Intense Healing",
+        "words": "exura gran",
+        "category": "Cura",
+        "magic": "5",
+        "level": "11",
+        "mana": "70",
+        "price": "350",
+        "premium": "false"
+      },
+      {
+        "name": "Energy Strike",
+        "words": "exori vis",
+        "category": "Ataque",
+        "magic": "3",
+        "level": "12",
+        "mana": "20",
+        "price": "800",
+        "premium": "true"
+      },
+      {
+        "name": "Terra Strike",
+        "words": "exori tera",
+        "category": "Ataque",
+        "magic": "2",
+        "level": "13",
+        "mana": "20",
+        "price": "800",
+        "premium": "true"
+      },
+      {
+        "name": "Flame Strike",
+        "words": "exori flam",
+        "category": "Ataque",
+        "magic": "3",
+        "level": "14",
+        "mana": "20",
+        "price": "800",
+        "premium": "true"
+      },
+      {
+        "name": "Ice Strike",
+        "words": "exori frigo",
+        "category": "Ataque",
+        "magic": "2",
+        "level": "15",
+        "mana": "20",
+        "price": "800",
+        "premium": "true"
+      },
+      {
+        "name": "Death Strike",
+        "words": "exori mort",
+        "category": "Ataque",
+        "magic": "3",
+        "level": "16",
+        "mana": "20",
+        "price": "800",
+        "premium": "true"
+      },
+      {
+        "name": "Heal Friend",
+        "words": "exura sio",
+        "category": "Cura",
+        "magic": "7",
+        "level": "18",
+        "mana": "140",
+        "price": "800",
+        "premium": "true"
+      },
+      {
+        "name": "Ice Wave",
+        "words": "exevo frigo hur",
+        "category": "Ataque",
+        "magic": "15",
+        "level": "18",
+        "mana": "25",
+        "price": "850",
+        "premium": "false"
+      },
+      {
+        "name": "Summon Creature",
+        "words": "utevo res",
+        "category": "Suporte",
+        "magic": "20",
+        "level": "25",
+        "mana": "Varia",
+        "price": "2000",
+        "premium": "false"
+      },
+      {
+        "name": "Ultimate Light",
+        "words": "utevo vis lux",
+        "category": "Suporte",
+        "magic": "12",
+        "level": "26",
+        "mana": "140",
+        "price": "1600",
+        "premium": "true"
+      },
+      {
+        "name": "Undead Legion",
+        "words": "exana mas mort",
+        "category": "Suporte",
+        "magic": "15",
+        "level": "30",
+        "mana": "500",
+        "price": "2000",
+        "premium": "true"
+      },
+      {
+        "name": "Mass Healing",
+        "words": "exura gran mas res",
+        "category": "Cura",
+        "magic": "19",
+        "level": "36",
+        "mana": "150",
+        "price": "2200",
+        "premium": "true"
+      },
+      {
+        "name": "Terra Wave",
+        "words": "exevo tera hur",
+        "category": "Ataque",
+        "magic": "20",
+        "level": "38",
+        "mana": "210",
+        "price": "2500",
+        "premium": "false"
+      },
+      {
+        "name": "Wrath of Nature",
+        "words": "exevo gran mas tera",
+        "category": "Ataque",
+        "magic": "30",
+        "level": "55",
+        "mana": "770",
+        "price": "6000",
+        "premium": "true"
+      },
+      {
+        "name": "Eternal Winter",
+        "words": "exevo gran mas frigo",
+        "category": "Ataque",
+        "magic": "40",
+        "level": "60",
+        "mana": "1200",
+        "price": "3400",
+        "premium": "true"
+      },
+      {
+        "name": "Food",
+        "words": "exevo pan",
+        "category": "Suporte",
+        "magic": "3",
+        "level": "14",
+        "mana": "120",
+        "price": "300",
+        "premium": "false"
+      }
+    ]
+  }
+}

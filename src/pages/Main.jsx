@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { useParams, useNavigate } from 'react-router-dom'
 import Navigation from '../components/Navigation'
 import ServerInfo from '../components/ServerInfo'
 import QuickLinks from '../components/QuickLinks'
@@ -9,12 +10,17 @@ import MapContent from '../components/content/MapContent'
 import RankingsContent from '../components/content/RankingsContent'
 import ForumContent from '../components/content/ForumContent'
 import LoginContent from '../components/content/LoginContent'
+import ManageAccContent from '../components/content/ManageAccContent'
 import NotFoundContent from '../components/content/NotFoundContent'
 import PlayersContent from '../components/content/PlayersContent'
 import RulesContent from '../components/content/RulesContent'
 import ExpTableContent from '../components/content/ExpTableContent'
 import ShopContent from '../components/content/ShopContent'
 import DeathContent from '../components/content/DeathContent'
+import VocationsContent from '../components/content/VocationsContent'
+import ExpRankContent from '../components/content/ExpRankContent'
+import HousesContent from '../components/content/HousesContent'
+import StatisticsContent from '../components/content/StatisticsContent'
 
 const contentComponents = {
   'news': NewsArticle,
@@ -24,28 +30,62 @@ const contentComponents = {
   'rankings': RankingsContent,
   'forum': ForumContent,
   'login': LoginContent,
+  'manage': ManageAccContent,
   'characters': PlayersContent,
   'rules': RulesContent,
   'experience': ExpTableContent,
   'shop': ShopContent,
   'deaths': DeathContent,
+  'vocations': VocationsContent,
+  'exprank': ExpRankContent,
+  'houses': HousesContent,
+  'statistics': StatisticsContent,
   // Add other implemented components here
 }
 
 function Main() {
-  const [currentContent, setCurrentContent] = useState('news')
+  const { section } = useParams()
+  const navigate = useNavigate()
+  
+  // Map URL sections to content types
+  const sectionToContentType = {
+    'shop': 'shop',
+    'news': 'news', 
+    'sobre': 'server',
+    'regras': 'rules',
+    'classes': 'vocations',
+    'experiencia': 'experience',
+    'rank': 'rankings',
+    'jogadores': 'characters',
+    'mortes': 'deaths',
+    'casas': 'houses',
+    'mapa': 'map',
+    'estatisticas': 'statistics',
+    'forum': 'forum',
+    'download': 'download',
+    'login': 'login',
+    'manage': 'manage',
+    'lider-exp': 'exprank'
+  }
+  
+  // Determine initial content based on URL parameter
+  const getInitialContent = () => {
+    if (section && sectionToContentType[section]) {
+      return sectionToContentType[section]
+    }
+    return 'news' // default
+  }
+  
+  const [currentContent, setCurrentContent] = useState(getInitialContent())
   const [backgroundImage, setBackgroundImage] = useState('/wallpapers/1.jpg')
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768)
 
   const backgrounds = [
-    '/wallpapers/1.jpg',
-    '/wallpapers/2.jpg',
-    '/wallpapers/3.jpg',
+    '/wallpapers/1.png',
+    '/wallpapers/2.png',
+    '/wallpapers/3.png',
     '/wallpapers/4.png',
-    '/wallpapers/5.jpg',
-    '/wallpapers/6.jpg',
-    '/wallpapers/7.jpg',
   ]
 
   useEffect(() => {
@@ -60,7 +100,43 @@ function Main() {
     return () => window.removeEventListener('resize', handleResize)
   }, [])
 
+  // Update content when URL parameter changes
+  useEffect(() => {
+    const newContent = getInitialContent()
+    if (newContent !== currentContent) {
+      setCurrentContent(newContent)
+    }
+  }, [section])
+
   const handleContentChange = (contentType) => {
+    // Map content types back to URL sections
+    const contentTypeToSection = {
+      'shop': 'shop',
+      'news': 'news',
+      'server': 'sobre',
+      'rules': 'regras', 
+      'vocations': 'classes',
+      'experience': 'experiencia',
+      'rankings': 'rank',
+      'characters': 'jogadores',
+      'deaths': 'mortes',
+      'houses': 'casas',
+      'map': 'mapa',
+      'statistics': 'estatisticas',
+      'forum': 'forum',
+      'download': 'download',
+      'login': 'login',
+      'manage': 'manage',
+      'exprank': 'lider-exp'
+    }
+    
+    const urlSection = contentTypeToSection[contentType]
+    if (urlSection) {
+      navigate(`/main/${urlSection}`)
+    } else {
+      navigate('/main')
+    }
+    
     setCurrentContent(contentType)
     setMobileMenuOpen(false) // Close mobile menu when content changes
     // Scroll to top when content changes
@@ -75,8 +151,8 @@ function Main() {
       className="min-h-screen bg-backgroundBlue"
       style={{
         backgroundImage: !isMobile ? `url("${backgroundImage}")` : 'none',
-        backgroundSize: 'cover',
-        backgroundPosition: 'top',
+        backgroundSize: 'contain',
+        backgroundPosition: 'top center',
         backgroundRepeat: 'no-repeat',
         backgroundAttachment: 'fixed',
         backgroundColor: '#041121'
@@ -88,19 +164,19 @@ function Main() {
         <div 
           className="absolute inset-0 w-full h-full shadow-xl"
           style={{
-            backgroundImage: 'url(ui/mobile-header.png)',
+            backgroundImage: 'url(/ui/mobile-header.png)',
             backgroundRepeat: 'repeat-x',
             backgroundSize: 'auto 100%'
           }}
         />
         {/* Content container */}
         <div className="relative p-4 flex items-center justify-between">
-          <img src="ui/aldoria-title.png" alt="Aldoria" className="w-40 h-auto"/>
+          <img src="/ui/aldoria-title.png" alt="Aldoria" className="w-40 h-auto"/>
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             className="flex items-center"
           >
-            <img src="ui/button-square-menu.png" alt="Menu" className="w-12 h-auto"/>
+            <img src="/ui/button-square-menu.png" alt="Menu" className="w-12 h-auto"/>
           </button>
         </div>
       </div>
@@ -124,16 +200,16 @@ function Main() {
         </div>
 
         {/* Main Content */}
-        <main className="mt-5 md:mt-44 pt-20 md:pt-12 px-0 md:px-2">
+        <main className="mt-5 md:mt-44 pt-20 md:pt-12 px-0 md:-ml-5 md:px-2">
 
           <QuickLinks />
           
           {/* Top Border */}
-          <img src="ui/corner-tl.gif" alt="Border" className="w-auto h-[17px] -mb-[16px]" />
+          <img src="/ui/corner-tl.gif" alt="Border" className="w-auto h-[17px] -mb-[16px]" />
           <div 
             className="px-0 py-1 -mb-1"
             style={{
-              backgroundImage: 'url("ui/border-center.gif")',
+              backgroundImage: 'url("/ui/border-center.gif")',
               backgroundRepeat: 'repeat-x',
               backgroundPosition: 'left top'
             }}
@@ -145,7 +221,7 @@ function Main() {
           <div 
             className="px-0 py-6 -mt-12"
             style={{
-              backgroundImage: 'url("ui/border-center.gif")',
+              backgroundImage: 'url("/ui/border-center.gif")',
               backgroundRepeat: 'repeat-x',
               backgroundPosition: 'left'
             }}

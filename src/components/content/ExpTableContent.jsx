@@ -46,7 +46,7 @@ function ExpTableContent() {
       <div 
         className="px-4 py-0"
         style={{
-          backgroundImage: 'url("ui/title-green.gif")',
+          backgroundImage: 'url("/ui/title-green.gif")',
           backgroundRepeat: 'repeat-x',
           backgroundPosition: 'left top'
         }}
@@ -96,7 +96,7 @@ function ExpTableContent() {
 
           </div>
           <div className="md:w-1/3 flex-shrink-0">
-            <img src="assets/exp-table.png" alt="Experience Table" className="w-[250px] h-auto object-contain mx-auto" />
+            <img src="/assets/exp-table.png" alt="Experience Table" className="w-[250px] h-auto object-contain mx-auto" />
           </div>
         </div>
 
@@ -105,9 +105,9 @@ function ExpTableContent() {
           <button
             onClick={() => setCurrentPage(Math.max(0, currentPage - 1))}
             disabled={currentPage === 0}
-            className={`mr-4 ${currentPage === 0 ? 'opacity-50 cursor-not-allowed' : 'hover:opacity-80'}`}
+            className={`mr-4 ${currentPage === 0 ? 'opacity-50 cursor-not-allowed' : 'hover:brightness-110'}`}
           >
-            <img src="ui/arrow-up.gif" alt="Previous" className="w-6 h-6 transform -rotate-90" />
+            <img src="/ui/arrow-up.gif" alt="Previous" className="w-6 h-6 transform scale-x-[-1] -rotate-90" />
           </button>
           
           <h2 className="font-bold text-xl">
@@ -117,9 +117,9 @@ function ExpTableContent() {
           <button
             onClick={() => setCurrentPage(currentPage + 1)}
             disabled={endLevel >= 600}
-            className={`ml-4 ${endLevel >= 600 ? 'opacity-50 cursor-not-allowed' : 'hover:opacity-80'}`}
+            className={`ml-4 ${endLevel >= 600 ? 'opacity-50 cursor-not-allowed' : 'hover:brightness-110'}`}
           >
-            <img src="ui/arrow-up.gif" alt="Next" className="w-6 h-6 transform rotate-90" />
+            <img src="/ui/arrow-up.gif" alt="Next" className="w-6 h-6 transform rotate-90" />
           </button>
         </div>
 

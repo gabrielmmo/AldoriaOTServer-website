@@ -6,7 +6,7 @@ function MapContent() {
       <div 
         className="px-4 py-0"
         style={{
-          backgroundImage: 'url("ui/title-green.gif")',
+          backgroundImage: 'url("/ui/title-green.gif")',
           backgroundRepeat: 'repeat-x',
           backgroundPosition: 'left top'
         }}
@@ -22,10 +22,10 @@ function MapContent() {
         
         <h1 className="text-center text-2xl font-bold mb-6 items-center">Clique no mapa para ver em alta resolução</h1>
         <img 
-          src="https://i.servimg.com/u/f24/18/00/04/42/mapa_111.jpg" 
+          src="/mapa.png" 
           alt="Mapa Aldória" 
-          className="w-[300px] h-full object-cover items-center mx-auto cursor-pointer" 
-          onClick={() => window.open('https://i.servimg.com/u/f24/18/00/04/42/mapa_111.jpg', '_blank')}
+          className="w-3/4 h-full object-cover items-center mx-auto cursor-pointer" 
+          onClick={() => window.open('/mapa.png', '_blank')}
         />
         
       </div>

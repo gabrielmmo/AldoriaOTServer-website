@@ -9,11 +9,11 @@ function NewTickerDialog({ isOpen, onClose, onSuccess }) {
   const [category, setCategory] = useState('technical')
 
   const categories = [
-    { value: 'technical', label: 'Tecnico', icon: 'ui/news_technical.gif' },
-    { value: 'community', label: 'Comunidade', icon: 'ui/news_community.gif' },
-    { value: 'dev', label: 'Desenvolvimento', icon: 'ui/news_dev.gif' },
-    { value: 'support', label: 'Suporte', icon: 'ui/news_support.gif' },
-    { value: 'cipsoft', label: 'Aldória', icon: 'ui/news_cipsoft.gif' }
+    { value: 'technical', label: 'Tecnico', icon: '/ui/news_technical.gif' },
+    { value: 'community', label: 'Comunidade', icon: '/ui/news_community.gif' },
+    { value: 'dev', label: 'Desenvolvimento', icon: '/ui/news_dev.gif' },
+    { value: 'support', label: 'Suporte', icon: '/ui/news_support.gif' },
+    { value: 'cipsoft', label: 'Aldória', icon: '/ui/news_cipsoft.gif' }
   ]
 
   const handleSubmit = async (e) => {
@@ -72,7 +72,7 @@ function NewTickerDialog({ isOpen, onClose, onSuccess }) {
         <div 
           className="px-4 py-0 flex justify-between items-center"
           style={{
-            backgroundImage: 'url("ui/title-blue.jpg")',
+            backgroundImage: 'url("/ui/title-blue.jpg")',
             backgroundRepeat: 'repeat-x',
             backgroundPosition: 'left top'
           }}
@@ -95,7 +95,7 @@ function NewTickerDialog({ isOpen, onClose, onSuccess }) {
           {/* Feedback Messages */}
           {error && (
             <div className="bg-backgroundBeigeDark border-4 border-gray-500 text-[#EF001A] px-4 py-2 flex items-center gap-2">
-              <img src="ui/attentionsign.gif" className="w-8" />
+              <img src="/ui/attentionsign.gif" className="w-8" />
               <div>
                 <p className="font-bold">O seguinte erro ocorreu:</p>
                 {error}

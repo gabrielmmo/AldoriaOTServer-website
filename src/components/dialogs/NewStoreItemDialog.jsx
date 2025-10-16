@@ -9,35 +9,63 @@ function NewStoreItemDialog({ isOpen, onClose, onSuccess, editingItem = null }) 
   const [success, setSuccess] = useState(false)
   const [formData, setFormData] = useState({
     service_name: '',
-    category: '',
+    category_id: '',
     service_description: '',
     image: '',
-    price: ''
+    price: '',
+    highlight: false
   })
   const [selectedImage, setSelectedImage] = useState(null)
   const [uploadProgress, setUploadProgress] = useState(0)
+  const [categories, setCategories] = useState([])
+
+  useEffect(() => {
+    if (isOpen) {
+      fetchCategories()
+    }
+  }, [isOpen])
 
   useEffect(() => {
     if (editingItem) {
       setFormData({
         service_name: editingItem.service_name || '',
-        category: editingItem.category || '',
+        category_id: editingItem.category_id || '',
         service_description: editingItem.service_description || '',
         image: editingItem.image || '',
-        price: editingItem.price || ''
+        price: editingItem.price || '',
+        highlight: editingItem.highlight || false
       })
     } else {
       setFormData({
         service_name: '',
-        category: '',
+        category_id: '',
         service_description: '',
         image: '',
-        price: ''
+        price: '',
+        highlight: false
       })
     }
     setError(null)
     setSuccess(false)
   }, [editingItem, isOpen])
+
+  const fetchCategories = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('categoria_store')
+        .select('*')
+        .order('category_order', { ascending: true })
+
+      if (error) {
+        throw error
+      }
+
+      setCategories(data || [])
+    } catch (err) {
+      console.error('Error fetching categories:', err)
+      setError('Erro ao carregar categorias')
+    }
+  }
 
   const handleInputChange = (field, value) => {
     setFormData(prev => ({
@@ -102,7 +130,7 @@ function NewStoreItemDialog({ isOpen, onClose, onSuccess, editingItem = null }) 
       return
     }
 
-    if (!formData.service_name || !formData.category || !formData.price || !selectedImage) {
+    if (!formData.service_name || !formData.category_id || !formData.price) {
       setError('Por favor, preencha os campos obrigatórios: Nome, Categoria e Preço')
       return
     }
@@ -121,10 +149,11 @@ function NewStoreItemDialog({ isOpen, onClose, onSuccess, editingItem = null }) 
 
       const itemData = {
         service_name: formData.service_name,
-        category: formData.category,
+        category_id: parseInt(formData.category_id),
         service_description: formData.service_description,
         image: imageUrl,
-        price: formData.price
+        price: formData.price,
+        highlight: formData.highlight
       }
 
       let result
@@ -201,7 +230,7 @@ function NewStoreItemDialog({ isOpen, onClose, onSuccess, editingItem = null }) 
         <div 
           className="px-4 flex items-center justify-between"
           style={{
-            backgroundImage: 'url("ui/title-green.gif")',
+            backgroundImage: 'url("/ui/title-green.gif")',
             backgroundRepeat: 'repeat-x',
             backgroundPosition: 'left top'
           }}
@@ -265,14 +294,19 @@ function NewStoreItemDialog({ isOpen, onClose, onSuccess, editingItem = null }) 
               <label className="block text-fontBrown font-bold mb-2">
                 Categoria *
               </label>
-              <input
-                type="text"
-                value={formData.category}
-                onChange={(e) => handleInputChange('category', e.target.value)}
+              <select
+                value={formData.category_id}
+                onChange={(e) => handleInputChange('category_id', e.target.value)}
                 className="w-full p-2 border border-fontBrown rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
-                placeholder="Ex: Premium, Itens, Boost..."
                 disabled={loading}
-              />
+              >
+                <option value="">Selecione uma categoria</option>
+                {categories.map((category) => (
+                  <option key={category.id} value={category.id}>
+                    {category.category_name}
+                  </option>
+                ))}
+              </select>
             </div>
 
             {/* Price */}
@@ -383,6 +417,22 @@ function NewStoreItemDialog({ isOpen, onClose, onSuccess, editingItem = null }) 
                 placeholder="Descrição detalhada do item/serviço..."
                 disabled={loading}
               />
+            </div>
+
+            {/* Highlight Checkbox */}
+            <div className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                id="highlight"
+                checked={formData.highlight}
+                onChange={(e) => handleInputChange('highlight', e.target.checked)}
+                className="w-4 h-4 text-amber-600 border-fontBrown rounded focus:ring-amber-500"
+                disabled={loading}
+              />
+              <label htmlFor="highlight" className="text-fontBrown font-bold cursor-pointer select-none flex items-center gap-2">
+                Destacar este item
+                <span className="text-amber-600">⭐</span>
+              </label>
             </div>
           </div>
 
